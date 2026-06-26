@@ -372,6 +372,13 @@ void ProjectDialog::_renderer_selected() {
 				String::utf8("\n•  ") + TTR("Intended for low-end/older devices.") +
 				String::utf8("\n•  ") + TTR("Uses OpenGL 3 backend (OpenGL 3.3/ES 3.0/WebGL2).") +
 				String::utf8("\n•  ") + TTR("Fastest rendering of simple scenes."));
+	} else if (renderer_type == "tg_deferred") {
+		renderer_info->set_text(
+				String::utf8("•  ") + TTR("Experimental deferred renderer.") +
+				String::utf8("\n•  ") + TTR("Uses RenderingDevice backend.") +
+				String::utf8("\n•  ") + TTR("Currently falls back to Forward+ until implemented.") +
+				String::utf8("\n•  ") + TTR("Windows Vulkan development target."));
+		rd_error = !rendering_device_supported;
 	} else {
 		WARN_PRINT(vformat("Unknown renderer type: %s. Please report this as a bug on GitHub.", renderer_type));
 	}
@@ -850,6 +857,22 @@ ProjectDialog::ProjectDialog() {
 	if (default_renderer_type == "forward_plus") {
 		rs_button->set_pressed(true);
 	}
+
+	rs_button = memnew(CheckBox);
+	rs_button->set_button_group(renderer_button_group);
+	rs_button->set_text(TTRC("TG Deferred"));
+	rs_button->set_accessibility_name(TTRC("Renderer:"));
+#if !defined(RD_ENABLED) || !defined(FORWARD_RD_ENABLED)
+	rs_button->set_disabled(true);
+	rs_button->set_tooltip_text(TTRC("Either RenderingDevice or the Forward+ rendering method was disabled at compile time."));
+#endif
+	rs_button->set_meta(SNAME("rendering_method"), "tg_deferred");
+	rs_button->connect(SceneStringName(pressed), callable_mp(this, &ProjectDialog::_renderer_selected));
+	rvb->add_child(rs_button);
+	if (default_renderer_type == "tg_deferred") {
+		rs_button->set_pressed(true);
+	}
+
 	rs_button = memnew(CheckBox);
 	rs_button->set_button_group(renderer_button_group);
 	rs_button->set_text(TTRC("Mobile"));

@@ -381,6 +381,11 @@ RendererCompositorRD::RendererCompositorRD() {
 #ifdef MOBILE_RD_ENABLED
 		scene = memnew(RendererSceneRenderImplementation::RenderForwardMobile());
 #endif // MOBILE_RD_ENABLED
+	} else if (rendering_method == "tg_deferred") {
+		WARN_PRINT_ONCE("Rendering method 'tg_deferred' is not yet implemented. Defaulting to Forward+ renderer.");
+#ifdef FORWARD_RD_ENABLED
+		scene = memnew(RendererSceneRenderImplementation::RenderForwardClustered());
+#endif // FORWARD_RD_ENABLED
 	} else {
 		if (rendering_method != "forward_plus") {
 			// Fall back to our high end renderer.

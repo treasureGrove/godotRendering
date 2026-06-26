@@ -253,6 +253,8 @@ Error ProjectOperations::create_project(const String &p_path, const HashMap<Stri
 		project_features.push_back("GL Compatibility");
 		// Also change the default renderer for the mobile override.
 		initial_settings["rendering/renderer/rendering_method.mobile"] = "gl_compatibility";
+	} else if (renderer_type == "tg_deferred") {
+		project_features.push_back("Forward Plus");
 	} else {
 		WARN_PRINT(vformat("Unknown renderer type: %s. Please report this as a bug on GitHub.", renderer_type));
 	}
